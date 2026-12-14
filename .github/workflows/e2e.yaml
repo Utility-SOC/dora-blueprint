@@ -1,0 +1,70 @@
+name: e2e
+
+# The whole core tier as Talos-in-Docker on a GitHub runner: free for a public repo, and the same
+# cluster the lab targets. One node, because the runner has about 16 GB, so node-kill is not
+# meaningful here. Argo CD syncs from main, so this tests what is merged; only bootstrap/ and the
+# local manifests come from the branch being run. Secrets are generated per run and thrown away.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 0" # weekly
+  push:
+    branches: ["e2e/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      WORKERS: "0"
+      MEMORY_CONTROLPLANES: 13GB
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install pinned, checksum-verified tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          fetch() { # <name> <sha256> <url>
+            curl -sSfL -o "$RUNNER_TEMP/$1" "$3"
+            echo "$2  $RUNNER_TEMP/$1" | sha256sum -c -
+            sudo install -m 0755 "$RUNNER_TEMP/$1" "/usr/local/bin/$1"
+          }
+          fetch talosctl 97d08e5584e56114659f131e95e227910d1f3b427d26360dca2af3ed821b71f8 https://github.com/siderolabs/talos/releases/download/v1.13.7/talosctl-linux-amd64
+          fetch kubectl 1e9045ec32bea85da43de85f0065358529ea7c7a152eca78154fba5b58c27d82 https://dl.k8s.io/release/v1.36.2/bin/linux/amd64/kubectl
+          fetch sops 775f1384d55decfad228e7196a3f683791914f92a473f78fc47700531c29dfef https://github.com/getsops/sops/releases/download/v3.11.0/sops-v3.11.0.linux.amd64
+      - name: Make this run its own instance (throwaway keys, CA and credentials)
+        run: make init PLATFORM_HOST=127.0.0.1
+      - name: Bring up the core tier
+        run: make lab-core
+      - name: Wait for every application to be healthy
+        run: |
+          for i in $(seq 1 120); do
+            bad=$(kubectl -n argocd get applications -o json | jq '[.items[] | select(.status.health.status != "Healthy")] | length')
+            total=$(kubectl -n argocd get applications -o json | jq '.items | length')
+            echo "$(date -u +%T) unhealthy: $bad of $total"
+            [ "$total" -gt 1 ] && [ "$bad" -eq 0 ] && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Report
+        if: always()
+        run: |
+          set +e
+          {
+            echo '### Applications'; echo '```'
+            kubectl -n argocd get applications -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,MESSAGE:.status.conditions[0].message
+            echo '```'; echo '### Pods not running'; echo '```'
+            kubectl get pods -A --no-headers | grep -vE 'Running|Completed'
+            echo '```'; echo '### Memory'; echo '```'
+            free -h; docker stats --no-stream
+            echo '```'; echo '### Warning events'; echo '```'
+            kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -30
+            echo '```'
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

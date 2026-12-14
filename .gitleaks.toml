@@ -1,0 +1,10 @@
+# Accepted findings. Keep each one narrow and say why.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "GLPI's published factory login (glpi/glpi), used once to bootstrap a fresh install. Not a secret, but it must be rotated."
+condition = "AND"
+paths = ['''infrastructure/glpi/configure-glpi\.sh''']
+regexTarget = "line"
+regexes = ['''Authorization: Basic Z2xwaTpnbHBp''']

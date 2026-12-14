@@ -20,7 +20,7 @@ PY
   helm template "$name" "$chart" --repo "$repo" --version "$version" \
     --namespace "$namespace" -f "$work/values.yaml" >"$work/rendered.yaml"
   echo "== $name: pod labels"
-  grep -E "^\s+app.kubernetes.io/(name|component):" "$work/rendered.yaml" | sort | uniq -c
+  grep -E "^\s+app.kubernetes.io/(name|component):" "$work/rendered.yaml" | sort | uniq -c || true
   # The CLI evaluates Pod rules against Pods only here, so check each workload's pod template.
   python3 - "$work/rendered.yaml" "$work/pods.yaml" "$namespace" <<'PY'
 import sys, yaml

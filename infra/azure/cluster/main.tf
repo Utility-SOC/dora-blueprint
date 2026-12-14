@@ -106,6 +106,11 @@ resource "azurerm_kubernetes_cluster" "lab" {
   azure_policy_enabled      = true
   tags                      = local.tags
 
+  oms_agent {
+    log_analytics_workspace_id      = azurerm_log_analytics_workspace.audit.id
+    msi_auth_for_monitoring_enabled = true
+  }
+
   azure_active_directory_role_based_access_control {
     azure_rbac_enabled     = true
     admin_group_object_ids = var.admin_group_object_ids

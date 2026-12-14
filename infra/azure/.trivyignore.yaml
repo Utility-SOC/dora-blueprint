@@ -1,0 +1,14 @@
+# Accepted findings, each with its reason. Anything not listed fails CI.
+misconfigurations:
+  - id: AZU-0012
+    statement: >-
+      Storage is reachable from the internet so operators and CI runners can reach state. Shared keys are disabled and public blobs are off; access needs Entra ID and a role. Revisit with a private endpoint and a self-hosted runner.
+  - id: AZU-0065
+    statement: >-
+      Public API endpoint by design, as on AWS: no VPN or bastion yet. Restricted to admin_cidrs (no default), Entra ID only, local accounts disabled, short-lived.
+  - id: AZU-0057
+    statement: >-
+      Blob access logging is not configured yet.
+  - id: AZU-0060
+    statement: >-
+      Microsoft-managed keys for now, plus infrastructure encryption. Customer-managed keys are not yet built.

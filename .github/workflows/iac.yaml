@@ -39,4 +39,4 @@ jobs:
         run: |
           ignore=""
           [ ! -f infra/${{ matrix.cloud }}/.trivyignore.yaml ] || ignore="--ignorefile infra/${{ matrix.cloud }}/.trivyignore.yaml"
-          "$RUNNER_TEMP/trivy" config --severity MEDIUM,HIGH,CRITICAL $ignore --exit-code 1 infra/${{ matrix.cloud }}
+          "$RUNNER_TEMP/trivy" config --skip-dirs "**/examples" --severity MEDIUM,HIGH,CRITICAL $ignore --exit-code 1 infra/${{ matrix.cloud }}

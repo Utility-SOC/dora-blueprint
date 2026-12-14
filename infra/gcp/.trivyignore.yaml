@@ -1,0 +1,5 @@
+# Accepted findings, each with its reason. Anything not listed fails CI.
+misconfigurations:
+  - id: GCP-0078
+    statement: >-
+      Only the evidence bucket: it has a retention policy, which GCP does not allow alongside object versioning. Retention is the stronger control.

@@ -50,6 +50,12 @@ Needs `gke-gcloud-auth-plugin`.
 
 See [instantiation](08-instantiation.md) section 3.
 
+## Accepted scan findings
+
+Each cloud lists them, with reasons, in `infra/<cloud>/.trivyignore.yaml`. The ones to know: the
+Kubernetes API is public but restricted to your IPs, and Azure storage is reachable from the
+internet behind Entra ID.
+
 ## Reporting a bug
 
 Open an issue with the cloud, the command, the error and your OpenTofu version. Remove account

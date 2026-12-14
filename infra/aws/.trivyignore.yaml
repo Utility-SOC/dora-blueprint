@@ -5,7 +5,7 @@
 misconfigurations:
   - id: AWS-0040
     paths:
-      - "git::https:/github.com/terraform-aws-modules/terraform-aws-eks.git*/*.tf"
+      - "git::https:/github.com/terraform-aws-modules/terraform-aws-eks.git*/**/*.tf"
     statement: >-
       EKS public API endpoint, by design: operators and trainees reach the lab from their own
       networks, and there is no VPN/bastion yet. Compensating: endpoint_public_access_cidrs is
@@ -13,7 +13,7 @@ misconfigurations:
       EKS access entries; the cluster lives for a TTL, not indefinitely.
   - id: AWS-0104
     paths:
-      - "git::https:/github.com/terraform-aws-modules/terraform-aws-eks.git*/*.tf"
+      - "git::https:/github.com/terraform-aws-modules/terraform-aws-eks.git*/**/*.tf"
     statement: >-
       Unrestricted node egress (EKS module default node security group): nodes pull images from
       public registries, and Argo CD clones from GitHub. Compensating: VPC flow logs record every

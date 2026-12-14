@@ -161,6 +161,9 @@ kubectl apply -n argocd --server-side --force-conflicts \
 kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
 kubectl -n argocd rollout status deploy/argocd-server --timeout=300s
 
+# Before any root app exists, so the first sync already honours the waves.
+kubectl -n argocd patch cm argocd-cm --type merge --patch-file "$REPO_ROOT/bootstrap/argocd-cm-health.yaml"
+
 echo "==> [6/14] Repo credential, AppProject (never 'default'), and app-of-apps (TIER=$TIER)"
 SSH_KEY_TMP="$(mktemp)"
 trap 'shred -u "$SSH_KEY_TMP" 2>/dev/null || rm -f "$SSH_KEY_TMP"' EXIT

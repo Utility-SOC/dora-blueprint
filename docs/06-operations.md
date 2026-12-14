@@ -40,7 +40,7 @@ real answer is "not built yet" rather than describing an aspirational process.
 
 ## 2. Change procedure
 
-There is now CI (`.github/workflows/`: offline tests, docs build, evidence-integrity, image build) but
+There is now CI (`.github/workflows/`: offline tests, docs build, security scans, evidence-integrity, image build) but
 **no branch protection requiring it** — a change can still land via a direct push to `main`, and Argo CD's
 `selfHeal: true` picks it up automatically. Making the `tests` and `docs` checks required is a repository
 setting for the owner (gap G9 in [`compliance/gaps.md`](compliance/gaps.md)). That's

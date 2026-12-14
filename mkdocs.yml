@@ -117,3 +117,20 @@ nav:
       - Operations: 06-operations.md
       - NIST 800-53 crosswalk: 06-nist-800-53-crosswalk.md
       - ATT&CK mapping: 07-attack-mapping.md
+  - Roadmap:
+      - roadmap/README.md
+      - roadmap/01-secrets-pki.md
+      - roadmap/02-cloud-hosting.md
+      - roadmap/03-ci-supply-chain.md
+      - roadmap/04-claims.md
+      - roadmap/05-dora-programme.md
+      - roadmap/06-showcase.md
+      - roadmap/07-live.md
+      - roadmap/08-alternatives-cloud.md
+      - roadmap/09-iso27001.md
+      - roadmap/10-fedramp-il5.md
+      - roadmap/11-baselines.md
+      - roadmap/12-capstone.md
+      - roadmap/13-training-platform.md
+      - roadmap/CONVENTIONS.md
+      - roadmap/demo-script.md

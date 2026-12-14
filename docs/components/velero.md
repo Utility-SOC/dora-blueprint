@@ -11,7 +11,7 @@
 
 ## What it is, in plain English
 
-**Velero** backs up Kubernetes objects and, with **File System Backup** (using Kopia), the *contents* of volumes, to object storage ([MinIO](minio.md)). A **Schedule** makes backups automatic. A **Restore** recreates them, optionally into a differently-named namespace.
+**Velero** backs up Kubernetes objects and, with **File System Backup** (using Kopia), the *contents* of volumes, to object storage ([Versity S3 Gateway](versitygw.md)). A **Schedule** makes backups automatic. A **Restore** recreates them, optionally into a differently-named namespace.
 
 ## Why it is here
 
@@ -59,6 +59,6 @@ Real problems found by running this component, not by reading about it (from the
 
 ## Related pages
 
-- [MinIO](minio.md)
+- [Versity S3 Gateway](versitygw.md)
 - [Storage provisioners](storage.md)
 - [Canary](canary.md)

@@ -30,7 +30,7 @@ done
 grep -q "$(age-keygen -y "$SOPS_AGE_KEY_FILE")" .sops.yaml || fail ".sops.yaml not pointed at the new key"
 
 IAM="$(sops -d infrastructure/keycloak/secrets/iam-secrets.enc.yaml)"
-for k in ldap_bind_password keycloak_admin_password argocd_oidc_client_secret minio_oidc_client_secret; do
+for k in ldap_bind_password keycloak_admin_password argocd_oidc_client_secret; do
   V="$(echo "$IAM" | awk "/^$k:/ {print \$2}")"   # install.sh's own parsing
   [ ${#V} -ge 32 ] || fail "$k missing or short as install.sh reads it: '$V'"
 done

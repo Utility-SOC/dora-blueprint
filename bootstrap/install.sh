@@ -259,11 +259,6 @@ ARGOCD_OIDC_SECRET="$(awk '/^argocd_oidc_client_secret:/ {print $2}' "$IAM_TMP")
 GRAFANA_OIDC_SECRET="$(awk '/^grafana_oidc_client_secret:/ {print $2}' "$IAM_TMP")"
 KEYCLOAK_ADMIN_PW="$(awk '/^keycloak_admin_password:/ {print $2}' "$IAM_TMP")"
 KEYCLOAK_POSTGRES_PW="$(awk '/^keycloak_postgres_password:/ {print $2}' "$IAM_TMP")"
-# minio_oidc_client_secret doesn't exist until infrastructure/keycloak/configure-minio-oidc.sh
-# has been run once against a live Keycloak (same bootstrapping order as the GLPI API token
-# below) -- awk prints nothing rather than erring if the key is absent yet, so a first run
-# before that script exists is a no-op here, not a hard failure.
-MINIO_OIDC_SECRET="$(awk '/^minio_oidc_client_secret:/ {print $2}' "$IAM_TMP")"
 
 kubectl -n openldap create secret generic openldap-admin \
   --from-literal=password="$LDAP_BIND_PW" \
@@ -307,16 +302,6 @@ kubectl -n observability create secret generic grafana-oidc-secret \
   --from-literal=clientSecret="$GRAFANA_OIDC_SECRET" \
   --dry-run=client -o yaml | kubectl apply -f -
 
-if [ -n "$MINIO_OIDC_SECRET" ]; then
-  kubectl create namespace velero --dry-run=client -o yaml | kubectl apply -f -
-  kubectl -n velero create secret generic minio-oidc-secret \
-    --from-literal=clientSecret="$MINIO_OIDC_SECRET" \
-    --dry-run=client -o yaml | kubectl apply -f -
-else
-  echo "    minio_oidc_client_secret not yet in iam-secrets.enc.yaml — skipping minio-oidc-secret"
-  echo "    (run infrastructure/keycloak/configure-minio-oidc.sh once MinIO/Keycloak are up, add"
-  echo "    the printed secret to iam-secrets.enc.yaml, then re-run this script)"
-fi
 rm -f "$IAM_TMP"
 
 echo "==> [9/14] Argo CD OIDC + RBAC config"
@@ -354,8 +339,8 @@ PATCH
 kubectl -n argocd rollout restart deploy/argocd-server
 kubectl -n argocd rollout status deploy/argocd-server --timeout=120s
 
-echo "==> [10/14] MinIO/Velero credentials"
-# Namespace created here, not left to Argo CD's CreateNamespace=true on the minio/velero
+echo "==> [10/14] Backup store and Velero credentials"
+# Namespace created here, not left to Argo CD's CreateNamespace=true on the versitygw/velero
 # Applications — those sync asynchronously, and this step needs the namespace to exist
 # right now, not eventually.
 kubectl create namespace velero --dry-run=client -o yaml | kubectl apply -f -

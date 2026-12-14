@@ -50,7 +50,7 @@ to the cluster can rerun the installer.
 
 | Tier | Command | Deploys | Contents |
 |---|---|---|---|
-| `core` | `make lab-core` | `apps/core/` | Talos, Cilium, cert-manager, Kyverno, storage, the observability pipeline (Alloy/Loki/Grafana), the canary, Argo Workflows, Velero + MinIO, GLPI — everything `make drill SCENARIO=ns-restore` itself needs to fully succeed |
+| `core` | `make lab-core` | `apps/core/` | Talos, Cilium, cert-manager, Kyverno, storage, the observability pipeline (Alloy/Loki/Grafana), the canary, Argo Workflows, Velero + Versity S3 Gateway, GLPI — everything `make drill SCENARIO=ns-restore` itself needs to fully succeed |
 | `full` | `make lab-full` | `apps/core/` + `apps/full/` | + IAM (Keycloak/Postgres/OpenLDAP/LAM), Tetragon (needed for the `credential-compromise` scenario's detection path), Trivy Operator + findings exporter |
 | `dr` | `make lab-dr` | — | Not implemented — needs a genuine second cluster for cross-cluster restore drills, not just another Application set on this one cluster. `full` is real; this isn't yet (build-spec Phase 19) |
 
@@ -90,7 +90,7 @@ path end to end, the way `network-partition` validates the enforcement path. Sam
 | cert-manager | Offline Root CA → Intermediate CA → real leaf certs for every internal service |
 | Keycloak + OpenLDAP | OIDC SSO and real group-based RBAC for Argo CD and Grafana |
 | Grafana + Loki + Alloy | Log pipeline plus a real Alerting rule that produces `t_detect` |
-| Velero + MinIO | Backup/restore — what the `ns-restore` drill actually measures |
+| Velero + Versity S3 Gateway | Backup/restore — what the `ns-restore` drill actually measures |
 | Argo Workflows | Runs drill scenarios as real Workflows, not shell scripts on a laptop |
 | GLPI + MariaDB | Self-hosted ITSM — drills open real tickets with computed regulatory deadlines |
 | Tetragon | eBPF-based endpoint runtime security — real process-exec visibility feeding the `credential-compromise` drill's detection path |

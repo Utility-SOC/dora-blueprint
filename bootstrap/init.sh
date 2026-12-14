@@ -136,7 +136,6 @@ grafana_oidc_client_secret: $(pw)
 alice_password: $ALICE_PW
 bob_password: $BOB_PW
 keycloak_admin_password: $(pw)
-minio_oidc_client_secret: $(pw)
 keycloak_master_utility_password: $(pw)
 utility_password: $UTILITY_PW
 keycloak_postgres_password: $(pw)

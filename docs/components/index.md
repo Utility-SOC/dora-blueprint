@@ -49,7 +49,7 @@ its official documentation so you can go deeper than these pages do.
 | Tool | What it does here | Tier |
 |---|---|---|
 | [Velero](velero.md) | Takes scheduled backups of Kubernetes applications and their data, and restores them on demand. | core |
-| [MinIO](minio.md) | An in-cluster, Amazon-S3-compatible object store that holds the backups. | core |
+| [Versity S3 Gateway](versitygw.md) | An in-cluster S3 API over a volume that holds the backups. | core |
 | [Storage provisioners (local-path and OpenEBS LocalPV)](storage.md) | Hand out disk space to applications that ask for it; two are used because only one kind can be backed up. | core |
 
 ## Drills and incident response

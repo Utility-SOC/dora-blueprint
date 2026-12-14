@@ -58,6 +58,9 @@ jobs:
             sleep 15
           done
           exit 1
+      - name: Back up a volume, delete it, restore it
+        if: success() || failure()
+        run: bash scripts/ci/backup-restore-smoke.sh
       - name: Report
         if: always()
         run: |

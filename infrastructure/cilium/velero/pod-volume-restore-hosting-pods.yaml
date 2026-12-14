@@ -28,4 +28,4 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            app: minio
+            app: versitygw

@@ -227,9 +227,9 @@ capabilities:
 # --- Backup, recovery, resilience testing ------------------------------------------------------
 - id: CAP-BCK-01
   name: Scheduled backups to object storage
-  description: Velero schedules back up namespaces and volume contents to MinIO.
+  description: Velero schedules back up namespaces and volume contents to the Versity S3 Gateway.
   status: implemented
-  implemented_by: [infrastructure/velero/, apps/core/velero.yaml, apps/core/minio.yaml]
+  implemented_by: [infrastructure/velero/, apps/core/velero.yaml, apps/core/versitygw.yaml]
 - id: CAP-BCK-02
   name: Measured restore (RTO and exact RPO)
   description: A drill deletes the tenant, restores into a fresh namespace and measures RTO and records lost.

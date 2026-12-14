@@ -1,0 +1,24 @@
+# Backup object storage: Versity S3 Gateway serving a volume over the S3 API. Replaces MinIO, whose
+# repository is archived and whose images were removed from Docker Hub.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: versitygw
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/utility-soc/dora-blueprint.git
+    targetRevision: main
+    path: infrastructure/versitygw
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: velero
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,36 @@
+# Only Velero and its short-lived helper pods may reach the backup store.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: versitygw
+  namespace: velero
+spec:
+  endpointSelector:
+    matchLabels:
+      app: versitygw
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            name: velero
+        - matchLabels:
+            name: node-agent
+        - matchExpressions:
+            - key: velero.io/pod-volume-backup
+              operator: Exists
+        - matchExpressions:
+            - key: velero.io/pod-volume-restore
+              operator: Exists
+        - matchExpressions:
+            - key: velero.io/repo-name
+              operator: Exists
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP

@@ -1,10 +1,10 @@
-# Velero, backed by the in-cluster MinIO above via the AWS S3-compatible plugin.
+# Velero, backed by the in-cluster Versity S3 Gateway via the AWS S3-compatible plugin.
 # deployNodeAgent: true matters here specifically because local-path-provisioner has
 # no CSI snapshot support (it's hostPath-backed) — without File System Backup
 # (kopia, Velero's default uploader), a "restore" would recreate the canary's PVC
 # empty. credentials.existingSecret, not secretContents: the cloud-credentials
-# Secret is created by bootstrap/install.sh from the same SOPS-encrypted MinIO
-# root credentials as apps/minio.yaml, never committed in plaintext.
+# Secret is created by bootstrap/install.sh from the same SOPS-encrypted root
+# credentials the gateway uses, never committed in plaintext.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -45,9 +45,11 @@ spec:
                 name: cloud-credentials
                 key: cloud
               config:
-                region: minio
+                region: us-east-1
                 s3ForcePathStyle: true
-                s3Url: http://minio.velero.svc.cluster.local:9000
+                s3Url: http://versitygw.velero.svc.cluster.local:7070
+                # Kopia and the AWS plugin must not require newer S3 checksum extensions.
+                checksumAlgorithm: ""
         schedules:
           canary-hourly:
             schedule: "0 * * * *"
@@ -57,7 +59,7 @@ spec:
               storageLocation: default
               defaultVolumesToFsBackup: true
               # ttl: 3h, not a compliance-appropriate retention value -- deliberately
-              # sized for this lab's actual disk budget (one physical host, one MinIO
+              # sized for this lab's actual disk budget (one physical host, one backup
               # PVC), not for a real recovery/record-keeping policy. Featured, not
               # fully functional: the mechanism (Velero TTL-based backup expiry) is the
               # real thing being demonstrated; the number is a lab constraint. A real

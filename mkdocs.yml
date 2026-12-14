@@ -73,7 +73,7 @@ nav:
       - "Kyverno": components/kyverno.md
       - "Loki": components/loki.md
       - "Prometheus": components/prometheus.md
-      - "MinIO": components/minio.md
+      - "Versity S3 Gateway": components/versitygw.md
       - "MITRE ATT&CK": components/mitre-attack.md
       - "MkDocs Material": components/mkdocs.md
       - "OpenLDAP and LDAP Account Manager": components/openldap-lam.md

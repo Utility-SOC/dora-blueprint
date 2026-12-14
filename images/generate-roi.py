@@ -42,7 +42,7 @@ CRITICAL_FUNCTIONS = {
     "cert-manager": "important — issues the TLS identity every other internal service depends on",
     "keycloak": "critical — sole identity provider; an outage removes admin/operator access cluster-wide",
     "kyverno": "critical — sole admission-control enforcement point (DORA Art. 9)",
-    "minio": "critical — sole backup object-storage target (DORA Art. 12)",
+    "versitygw": "critical — sole backup object-storage target (DORA Art. 12)",
     "velero": "critical — sole backup/restore mechanism (DORA Art. 11-12)",
     "tetragon": "important — sole endpoint runtime-detection surface (DORA Art. 10)",
 }
@@ -57,7 +57,7 @@ VENDOR_NAMES = {
     "kyverno": ("Kyverno project", "Kubernetes admission policy enforcement"),
     "loki": ("Grafana Labs (Loki)", "Log aggregation and storage"),
     "prometheus": ("Prometheus Authors (CNCF)", "Metrics collection and alert rules"),
-    "minio": ("MinIO, Inc.", "S3-compatible backup object storage"),
+    "versitygw": ("Versity (versitygw)", "S3-compatible backup object storage"),
     "openebs-localpv": ("OpenEBS project", "Local persistent-volume storage provisioner"),
     "tetragon": ("Cilium project (Tetragon)", "eBPF-based endpoint runtime security"),
     "velero": ("VMware Tanzu (Velero)", "Backup and restore engine"),

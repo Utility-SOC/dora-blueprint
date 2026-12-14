@@ -90,5 +90,5 @@ the control plane, 6 GB for each of two workers). Settings exist to shrink this 
 hosts, but smaller footprints have **not yet been verified** end to end. Budget a few hours for a
 first run. There are no licence fees: every component is open source. Two choices carry long-term risk and are
 worth knowing about: MinIO's community edition has stopped publishing new images (the version here
-is pinned to the last one, see [MinIO](../components/minio.md)), and the project's keys live with
+is pinned to the last one, see [Versity S3 Gateway](../components/versitygw.md)), and the project's keys live with
 a single operator (see [SOPS and age](../components/sops-age.md)).

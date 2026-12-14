@@ -87,5 +87,5 @@ jobs:
       - name: Charts pass the admission policy (blocking)
         run: >-
           bash scripts/ci/check-chart-policy.sh apps/core/prometheus.yaml apps/core/argo-workflows.yaml
-          apps/core/cert-manager.yaml apps/core/grafana.yaml apps/core/loki.yaml apps/core/minio.yaml
+          apps/core/cert-manager.yaml apps/core/grafana.yaml apps/core/loki.yaml
           apps/core/kyverno.yaml

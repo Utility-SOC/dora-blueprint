@@ -6,6 +6,7 @@ set -euo pipefail
 POLICY=infrastructure/kyverno/policies/require-pod-security-restricted.yaml
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+failed=()
 for app in "$@"; do
   read -r name repo chart version namespace < <(python3 - "$app" "$work/values.yaml" <<'PY'
 import sys, yaml
@@ -38,7 +39,8 @@ if not pods:
     sys.exit("no pod templates found in the rendered chart")
 yaml.safe_dump_all(pods, open(sys.argv[2], "w"))
 PY
-  kyverno apply "$POLICY" --resource "$work/pods.yaml" | tee "$work/result.txt"
+  kyverno apply "$POLICY" --resource "$work/pods.yaml" | tee "$work/result.txt" || true
   # An evaluation that checked nothing is not a pass.
-  grep -qE "pass: [1-9][0-9]*, fail: 0," "$work/result.txt"
+  grep -qE "pass: [1-9][0-9]*, fail: 0," "$work/result.txt" || failed+=("$name")
 done
+if [ "${#failed[@]}" -gt 0 ]; then echo "failed admission policy: ${failed[*]}" >&2; exit 1; fi

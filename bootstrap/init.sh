@@ -192,32 +192,8 @@ case "$NEW_REPO_URL" in
 esac
 
 echo "==> [5/5] Rewriting instance identity outside docs/ and CHANGELOG.md"
-python3 - "$OLD_REPO_URL" "$NEW_REPO_URL" "$OLD_PLATFORM_HOST" "$NEW_PLATFORM_HOST" "$RECIPIENT" <<'EOF'
-import re, subprocess, sys
-old_repo, new_repo, old_host, new_host, recipient = sys.argv[1:]
-files = subprocess.run(["git", "ls-files", "apps", "bootstrap", "infrastructure", "drills", "canary"],
-                       capture_output=True, text=True, check=True).stdout.split()
-# Match the host only as a whole address -- 10.0.0.1 must not hit 10.0.0.10.
-host_re = re.compile(rf"(?<![\w.]){re.escape(old_host)}(?![\w.])")
-changed = 0
-for f in files:
-    if f.endswith(".enc.yaml") or f == "bootstrap/init.sh":
-        continue
-    try:
-        text = open(f).read()
-    except UnicodeDecodeError:
-        continue
-    new = host_re.sub(new_host, text.replace(old_repo, new_repo)) if old_host != new_host else text.replace(old_repo, new_repo)
-    if new != text:
-        open(f, "w").write(new)
-        changed += 1
-env = open("platform.env").read()
-env = re.sub(r"(?m)^REPO_URL=.*$", f"REPO_URL={new_repo}", env)
-env = re.sub(r"(?m)^PLATFORM_HOST=.*$", f"PLATFORM_HOST={new_host}", env)
-env = re.sub(r"(?m)^SOPS_AGE_RECIPIENT=.*$", f"SOPS_AGE_RECIPIENT={recipient}", env)
-open("platform.env", "w").write(env)
-print(f"    {changed} files rewritten")
-EOF
+OLD_REPO_URL="$OLD_REPO_URL" NEW_REPO_URL="$NEW_REPO_URL" OLD_PLATFORM_HOST="$OLD_PLATFORM_HOST" \
+  NEW_PLATFORM_HOST="$NEW_PLATFORM_HOST" RECIPIENT="$RECIPIENT" python3 "$REPO_ROOT/bootstrap/rewrite-identity.py"
 
 cat <<EOF
 

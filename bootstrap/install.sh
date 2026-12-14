@@ -98,6 +98,11 @@ talosctl kubeconfig --talosconfig "$TALOSCONFIG" --nodes "$CP_IP" --force >/dev/
 kubectl config use-context "admin@${CLUSTER_NAME}" >/dev/null
 until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 2; done
 
+# Before changing anything on a cluster that already exists.
+# shellcheck source=guard.sh
+source "$REPO_ROOT/bootstrap/guard.sh"
+require_approval "$REPO_ROOT" "${ADMIN_SIGNERS:-}"
+
 echo "==> [3/14] Installing Cilium $CILIUM_CHART_VERSION (CNI is not an Argo CD sync-wave — see platform/talos/README.md)"
 helm repo add cilium https://helm.cilium.io/ >/dev/null 2>&1 || true
 helm repo update cilium >/dev/null
@@ -205,6 +210,9 @@ if [ "$TIER" = "full" ]; then
   echo "    TIER=full — also applying root-app-full (IAM, Tetragon, Trivy Operator)"
   kubectl apply -n argocd -f "$REPO_ROOT/bootstrap/root-app-full.yaml"
 fi
+
+# cilium-policies (core tier) includes a policy in `lam`, which only the full tier creates.
+kubectl create namespace lam --dry-run=client -o yaml | kubectl apply -f -
 
 echo "==> [7/14] cert-manager Intermediate CA secret"
 # cert-manager's ca-type ClusterIssuer (infrastructure/cert-manager/cluster-issuer.yaml)

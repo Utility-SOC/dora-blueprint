@@ -1,7 +1,12 @@
-.PHONY: lab-core lab-full lab-dr drill evidence evidence-verify images test dora-coverage capabilities-check init cloud-persistent cloud-up cloud-down cloud-reap
+.PHONY: configure lab-core lab-full lab-dr drill evidence evidence-verify images test dora-coverage capabilities-check init cloud-persistent cloud-up cloud-down cloud-reap
 
 # Targets not yet implemented fail loudly rather than pretending to work —
 # see build-spec P1 (no claim without an implementation).
+
+# Ask for this environment's settings. Safe to rerun; changes nothing but platform.env and,
+# if the repo URL or host changed, the manifests that name them.
+configure:
+	@python3 bootstrap/configure.py
 
 # Make this clone your own instance: fresh age key, PKI, and credentials; rewrites the repo URL
 # and UI host. e.g. make init REPO_URL=https://github.com/<you>/dora-blueprint.git PLATFORM_HOST=10.0.0.5

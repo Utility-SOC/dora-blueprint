@@ -73,6 +73,6 @@ jobs:
             kubectl describe nodes | sed -n '/^Conditions:/,/^Addresses:/p;/^Taints:/p;/^Allocated resources:/,$p'
             nproc; uptime
             echo '```'; echo '### Warning events'; echo '```'
-            kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -30
+            kubectl get events -A --field-selector type=Warning -o json | jq -r '[.items[] | "\(.involvedObject.namespace)/\(.involvedObject.name): \(.message)"] | unique | .[-40:][]'
             echo '```'
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

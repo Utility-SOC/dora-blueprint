@@ -35,6 +35,14 @@ spec:
   egress:
     - toEntities:
         - kube-apiserver
+    # Image signature verification needs the registry and Sigstore. Without this, admission of
+    # every verified image times out on a fresh cluster.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": kube-system

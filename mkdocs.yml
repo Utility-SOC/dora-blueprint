@@ -121,6 +121,7 @@ nav:
   - Running it:
       - 08-instantiation.md
       - 09-clouds.md
+      - 10-configuration.md
       - exceptions/aws-cloud-lab.md
   - Roadmap:
       - roadmap/README.md

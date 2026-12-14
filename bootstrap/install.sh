@@ -67,6 +67,12 @@ else
   # these for a tighter deployment. --memory-workers is passed even when WORKERS=0 --
   # talosctl accepts it as a no-op with no worker nodes to apply it to, simpler than
   # conditionally omitting the flag.
+  # Single node: ask Talos to allow scheduling. Removing the taint by hand does not stick, because
+  # Talos reconciles it back.
+  SINGLE_NODE_PATCH=()
+  if [ "$WORKERS" = "0" ]; then
+    SINGLE_NODE_PATCH=(--config-patch-controlplanes '{"cluster":{"allowSchedulingOnControlPlanes":true}}')
+  fi
   talosctl cluster create docker \
     --name "$CLUSTER_NAME" \
     --image "ghcr.io/siderolabs/talos:${TALOS_VERSION}" \
@@ -77,7 +83,8 @@ else
     --cpus-controlplanes "$CPUS_CONTROLPLANES" \
     --talosconfig-destination "$TALOSCONFIG" \
     --config-patch @"$REPO_ROOT/platform/talos/patches/common.yaml" \
-    --config-patch-controlplanes @"$REPO_ROOT/platform/talos/patches/control-plane.yaml"
+    --config-patch-controlplanes @"$REPO_ROOT/platform/talos/patches/control-plane.yaml" \
+    "${SINGLE_NODE_PATCH[@]}"
 fi
 
 echo "==> [2/14] Merging kubeconfig and waiting for the API server"

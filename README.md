@@ -160,7 +160,7 @@ of and picked up later.
 | 14 | Remaining scenarios, kube-bench, evidence report generator | partial (`make evidence` done; kube-bench and the three remaining scenarios need a live cluster, still not started) |
 | 15 | README polish, asciinema, screenshots | not started |
 | 16 | Security operations — vulnerability scanning/tracking, continuous monitoring, endpoint/config baseline compliance, living asset inventory | not started |
-| 17 | Metrics & infrastructure observability — Prometheus/kube-state-metrics/node-exporter, real resource dashboards | not started |
+| 17 | Metrics & infrastructure observability — Prometheus/kube-state-metrics/node-exporter, real resource dashboards | partial (Prometheus and kube-state-metrics declared; not yet run live, no node-exporter or dashboards) |
 | 18 | Secrets lifecycle & certificate management — expiry monitoring for the CA chain and leaf certs, secret-age tracking | not started |
 | 19 | Chaos engineering breadth + DR tier — scenario 4 (control-plane/etcd loss), cross-cluster restore, Litmus decision | not started |
 | 20 | Evidence integrity — write-once/tamper-evident storage for drill records and evidence samples | done (hash chain + keyless-signed chain head; MinIO object-lock remains a possible second mechanism, not built) |
@@ -272,8 +272,9 @@ SP 800-53, with an honest [gaps register](docs/compliance/gaps.md). Build the si
 ## Observability
 
 Alloy ships logs to Loki; Grafana holds the dashboards and the two detection alert rules. Trivy
-Operator and Tetragon are in the `full` tier. There is no metrics stack (Prometheus) yet: that is
-Phase 17.
+Operator and Tetragon are in the `full` tier. Prometheus collects metrics for named targets
+(kube-state-metrics, the API server, kubelets and Argo CD). It has not yet run on a cluster, and there is no
+node-exporter or alert delivery.
 
 ## Gates and human review
 

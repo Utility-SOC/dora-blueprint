@@ -72,6 +72,7 @@ nav:
       - "Kubernetes": components/kubernetes.md
       - "Kyverno": components/kyverno.md
       - "Loki": components/loki.md
+      - "Prometheus": components/prometheus.md
       - "MinIO": components/minio.md
       - "MITRE ATT&CK": components/mitre-attack.md
       - "MkDocs Material": components/mkdocs.md
@@ -119,6 +120,7 @@ nav:
       - ATT&CK mapping: 07-attack-mapping.md
   - Roadmap:
       - roadmap/README.md
+      - roadmap/NEXT-STEPS.md
       - roadmap/01-secrets-pki.md
       - roadmap/02-cloud-hosting.md
       - roadmap/03-ci-supply-chain.md

@@ -143,6 +143,11 @@ spec:
                 access: proxy
                 url: http://loki-gateway.observability.svc.cluster.local
                 isDefault: true
+              - name: Prometheus
+                uid: prometheus
+                type: prometheus
+                access: proxy
+                url: http://prometheus-server.observability.svc.cluster.local
         # Phase 9 (Detection): the platform's first real alerting rule, file-provisioned the
         # same declarative way as the datasource above -- not clicked in through the UI. Watches
         # the kube-apiserver audit log (shipped to Loki since Phase 4, job="kube-audit") for the

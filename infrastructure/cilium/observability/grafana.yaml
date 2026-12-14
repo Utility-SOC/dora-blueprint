@@ -60,6 +60,14 @@ spec:
   egress:
     - toEndpoints:
         - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             app.kubernetes.io/name: loki
             app.kubernetes.io/component: gateway
       toPorts:

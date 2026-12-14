@@ -56,6 +56,7 @@ VENDOR_NAMES = {
     "keycloak": ("Keycloak project (codecentric chart)", "OIDC identity provider"),
     "kyverno": ("Kyverno project", "Kubernetes admission policy enforcement"),
     "loki": ("Grafana Labs (Loki)", "Log aggregation and storage"),
+    "prometheus": ("Prometheus Authors (CNCF)", "Metrics collection and alert rules"),
     "minio": ("MinIO, Inc.", "S3-compatible backup object storage"),
     "openebs-localpv": ("OpenEBS project", "Local persistent-volume storage provisioner"),
     "tetragon": ("Cilium project (Tetragon)", "eBPF-based endpoint runtime security"),

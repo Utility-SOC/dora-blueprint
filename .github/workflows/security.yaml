@@ -72,3 +72,17 @@ jobs:
           apps canary/deployment.yaml canary/namespace.yaml canary/pdb.yaml canary/pvc.yaml
           bootstrap/appproject-platform.yaml bootstrap/root-app.yaml bootstrap/root-app-full.yaml
           infrastructure/kyverno infrastructure/cilium/argocd
+
+  chart-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install kyverno CLI, same version as the cluster (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/kyverno.tgz" https://github.com/kyverno/kyverno/releases/download/v1.18.2/kyverno-cli_v1.18.2_linux_x86_64.tar.gz
+          echo "cb2feb8356149fd2fe774c894ccf0969f4a60a83867dd913af724f74ffbbc18b  $RUNNER_TEMP/kyverno.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/kyverno.tgz" -C "$RUNNER_TEMP" kyverno
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Charts pass the admission policy (blocking)
+        run: bash scripts/ci/check-chart-policy.sh apps/core/prometheus.yaml

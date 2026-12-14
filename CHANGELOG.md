@@ -402,11 +402,72 @@ Also surfaced, not fixed (needs a live cluster to verify): the ns-restore verdic
 `target_rto_seconds`; `docs/01-risk-assessment.md` and `docs/02-statement-of-applicability.md` were referenced but
 never written. See `docs/compliance/gaps.md`.
 
+## Bug fixes — negative RPO, offline checks, switchable MFA
+
+**Negative `measured_rpo_records_lost` (`task_a45b9f18`) — root-caused and fixed, not yet re-run
+live.** Two separate causes in `ns-restore` (and, identically, `pvc-corruption-restore`):
+`MAX_AFTER` was read after the restored writer had already resumed appending, so rows written
+*after* recovery counted as recovered; and every `ns-restore` deletes `canary`, which Argo CD's
+`selfHeal` recreates on a fresh, empty PVC (counter back to 1) — so the next drill's latest
+backup can predate that and hold a different chain entirely, which is what produced -34657.
+`canary/verify.py` gained `--before <t_inject>` (`max_counter_before`: rows that predate the
+fault only) and `first_hash` (the chain's lineage fingerprint). Both drills now compare lineage
+first: a mismatch counts every live record as lost and fails the drill, rather than subtracting
+counters from two unrelated histories. The two affected committed samples are left exactly as
+emitted — they're hash-chained evidence — and declared via a new `known_defect` field in
+`docs/evidence/manifest.yaml`, which `report.py` now lists.
+
+**`make test` + `.github/workflows/offline-checks.yaml`** — the checks that need no cluster:
+`verify.py`'s RPO arithmetic, every committed drill record against its own schema (with
+`known_defect` declarations that fail if they go stale), the evidence chain, and `bash -n` over
+every repo script and every WorkflowTemplate's embedded script. Its first run caught a stray
+`"` that made `infrastructure/openldap/configure-service-groups.sh` unparseable — the script
+could not have run as committed.
+
+**`infrastructure/keycloak/configure-mfa.sh`** — `MFA_MODE=optional|groups|all` (default
+`all`, `MFA_GROUPS` default `platform-admins`), rebuilt idempotently from the stock browser
+flow on every run. Verified against a standalone Keycloak 26.3.3 container with the same realm,
+group and client shape, driving a real authorization-code login per mode: `groups` forced the
+admin into TOTP enrolment (`required-action?execution=CONFIGURE_TOTP`) while the viewer logged
+straight in; `all` forced both; `optional` forced neither. **Not yet run against this
+platform's live Keycloak** — no evidence sample until it is, so NIS2 21(2)(j) stays unclaimed.
+
+## Instantiable by anyone + AWS cloud lab
+
+**`make init`** (`bootstrap/init.sh`, `platform.env`). Until now a fork couldn't get past
+cluster creation: every secret was encrypted to the original author's age key, Argo CD needed
+their deploy key, and their host IP was in 29 files. `make init` generates a new age key (or uses
+yours), a fresh offline Root and Intermediate CA (same extensions as the PKI runbook, Root key
+kept outside the repo), and every credential, with matching LDAP seed hashes. It then rewrites
+the repo URL and UI host across config and scripts, but never under `docs/` or in the changelog.
+`install.sh` now reads `platform.env` and needs no credential at all for a public https repo.
+`tests/test_init.sh` runs `make init` end to end in CI and fails on any leftover old identity.
+Two deliberately broken versions of `init.sh` were both caught.
+
+**`infra/aws/`**, the AWS lab, in OpenTofu/Terraform:
+
+- **`persistent/`** (once per account): the state bucket, an Object Lock evidence bucket (the
+  write-once storage Phase 20 named but didn't build), the backups bucket, a KMS key, a budget
+  alarm, and an optional GitHub OIDC deploy role.
+- **`cluster/`** (ephemeral): VPC with flow logs, EKS 1.36 with all five control-plane log types,
+  3 × m7i.xlarge, and Pod Identity for the EBS CSI driver and Velero.
+- **`cloud.sh`** drives both `make cloud-up/down` and `.github/workflows/cloud-lab.yaml`, which
+  also reaps any lab past its `expires-at` tag every hour.
+
+Both stacks validate against the real pinned modules. `trivy config` reports nothing at MEDIUM
+or above except two written risk acceptances (`docs/exceptions/aws-cloud-lab.md`). Getting the
+persistent stack clean meant restructuring buckets into a per-bucket module: with a `for_each`
+loop, the scanner couldn't see the hardening, so all 15 findings were false positives. CI now
+runs fmt, validate and the scan on every PR.
+
+**Not yet run against a real AWS account.** The platform itself (Argo CD's app set) doesn't sync
+onto EKS yet. `docs/08-instantiation.md` §4 maps every component across EKS, AKS and GKE, with
+its decision and status.
+
 ## Follow-ups spawned, not yet resolved
 
-- **`task_a45b9f18`** — `measured_rpo_records_lost` comes back negative in real drill runs, a
-  pre-existing bug in the ns-restore workflow's counter-capture logic, unrelated to detection or
-  incident-response work.
+- **Re-run `ns-restore` and `pvc-corruption-restore` live** to produce a post-fix RPO sample,
+  and `configure-mfa.sh` against the live realm (plus an evidence sample of an enforced login).
 - **GHCR package visibility** — `ghcr.io/utility-soc/canary-writer` still returns `401
   Unauthorized` on anonymous pull, confirmed live as of this entry. The `canary-writer` pod has
   been stuck `ImagePullBackOff` since Phase 12 as a result. Blocks verifying Kyverno's

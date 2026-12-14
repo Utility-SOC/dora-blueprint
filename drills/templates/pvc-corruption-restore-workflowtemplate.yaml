@@ -135,7 +135,7 @@ spec:
             # emit a record (a genuine restore failure becomes VERDICT=fail below, not a crashed
             # workflow with no record at all).
             INTEGRITY="$(kubectl -n canary exec "$RESTORED_POD" -- python3.13 /scripts/verify.py --field integrity_check || true)"
-            MAX_AFTER="$(kubectl -n canary exec "$RESTORED_POD" -- python3.13 /scripts/verify.py --field max_counter || true)"
+            MAX_AFTER="$(kubectl -n canary exec "$RESTORED_POD" -- python3.13 /scripts/verify.py --field max_counter_before --before "$T_INJECT" || true)"
             GENESIS_AFTER="$(kubectl -n canary exec "$RESTORED_POD" -- python3.13 -c "import sqlite3; r = sqlite3.connect('/data/canary.db').execute('SELECT hash FROM canary ORDER BY counter ASC LIMIT 1').fetchone(); print(r[0] if r else '')")"
             if [ "$GENESIS_BEFORE" != "$GENESIS_AFTER" ]; then
               # The restored data is a different canary incarnation than the one that was running: a

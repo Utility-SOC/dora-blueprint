@@ -1,0 +1,54 @@
+name: Cloud lab (GCP)
+
+# Manual up/down plus an hourly reaper, like cloud-lab.yaml does for AWS. Skips entirely until
+# the repository variables are set (docs/09-clouds.md).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [up, down]
+        default: up
+      lab_name:
+        default: dora-lab
+      ttl_hours:
+        default: "4"
+  schedule:
+    - cron: "51 * * * *"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cloud-lab-gcp-${{ inputs.lab_name || 'reaper' }}
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+    runs-on: ubuntu-latest
+    environment: cloud-lab
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+      BACKUPS_BUCKET: ${{ vars.BACKUPS_BUCKET }}
+      ADMIN_CIDRS: ${{ vars.ADMIN_CIDRS }}
+      LAB_NAME: ${{ inputs.lab_name }}
+      TTL_HOURS: ${{ inputs.ttl_hours }}
+      AUTO_APPROVE: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
+        with:
+          install_components: gke-gcloud-auth-plugin
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1.0.8
+        with:
+          tofu_version: 1.10.6
+          tofu_wrapper: false
+      - name: up, down or reap
+        run: bash infra/gcp/cloud.sh "${{ github.event_name == 'schedule' && 'reap' || inputs.action }}"

@@ -12,7 +12,7 @@ metadata:
 spec:
   project: platform
   source:
-    repoURL: git@github.com:utility-soc/dora-blueprint.git
+    repoURL: https://github.com/utility-soc/dora-blueprint.git
     targetRevision: main
     path: infrastructure/trivy-operator
     directory:

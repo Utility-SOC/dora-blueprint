@@ -118,6 +118,10 @@ nav:
       - Operations: 06-operations.md
       - NIST 800-53 crosswalk: 06-nist-800-53-crosswalk.md
       - ATT&CK mapping: 07-attack-mapping.md
+  - Running it:
+      - 08-instantiation.md
+      - 09-clouds.md
+      - exceptions/aws-cloud-lab.md
   - Roadmap:
       - roadmap/README.md
       - roadmap/NEXT-STEPS.md

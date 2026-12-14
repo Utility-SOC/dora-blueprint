@@ -1,0 +1,17 @@
+name: Bug report
+description: Something failed when you tried it
+labels: [bug]
+body:
+  - type: dropdown
+    attributes:
+      label: Where
+      options: [Local (Talos in Docker), GitHub runner, AWS, Azure, GCP, Docs]
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Command and error
+      description: Remove account IDs, IP addresses, e-mail addresses and anything secret.
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Commit and tool versions

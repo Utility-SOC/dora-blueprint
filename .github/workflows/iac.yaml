@@ -1,0 +1,42 @@
+name: iac
+
+# Format, validate and scan the three clouds' stacks. No cloud account or credentials involved.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  stacks:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1.0.8
+        with:
+          tofu_version: 1.10.6
+      - name: Format
+        run: tofu fmt -check -diff -recursive infra/${{ matrix.cloud }}
+      - name: Validate
+        run: |
+          for stack in infra/${{ matrix.cloud }}/persistent infra/${{ matrix.cloud }}/cluster; do
+            tofu -chdir="$stack" init -backend=false -input=false
+            tofu -chdir="$stack" validate
+          done
+      - name: Install trivy (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/trivy.tgz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $RUNNER_TEMP/trivy.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP" trivy
+      - name: Misconfiguration scan (accepted findings are listed, with reasons, in .trivyignore.yaml)
+        run: |
+          ignore=""
+          [ ! -f infra/${{ matrix.cloud }}/.trivyignore.yaml ] || ignore="--ignorefile infra/${{ matrix.cloud }}/.trivyignore.yaml"
+          "$RUNNER_TEMP/trivy" config --severity MEDIUM,HIGH,CRITICAL $ignore --exit-code 1 infra/${{ matrix.cloud }}

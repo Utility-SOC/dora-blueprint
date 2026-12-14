@@ -27,6 +27,11 @@ real answer is "not built yet" rather than describing an aspirational process.
   and `make images` are deliberate stubs that fail loudly rather than silently no-op — build-spec P1
   ("no claim without an implementation"): `lab-dr` needs a second cluster (Phase 19) and images are
   built in CI, not locally.
+- **MFA**: `MFA_MODE=all|groups|optional bash infrastructure/keycloak/configure-mfa.sh` after
+  `configure-realm.sh` (`MFA_GROUPS=platform-admins,minio-admins` to widen `groups`). Re-run it
+  to change mode — it rebuilds the flow from scratch each time. Users without a second factor are
+  made to enrol (TOTP) at their next login. The `master` realm's break-glass admin is untouched;
+  see `docs/04-limitations.md` for why there is no network-based exemption.
 - **Accessing the UIs**: nothing in this lab has a real network-level Ingress yet — every UI
   (Argo CD, Grafana, Keycloak, Hubble) is reached via `kubectl port-forward --address
   192.168.1.106 ...`, which is confirmed (Phase 6) to bypass Cilium's CNI enforcement entirely on

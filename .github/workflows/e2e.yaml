@@ -25,6 +25,7 @@ jobs:
     env:
       WORKERS: "0"
       MEMORY_CONTROLPLANES: 13GB
+      CPUS_CONTROLPLANES: "4.0"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Install pinned, checksum-verified tools
@@ -64,6 +65,9 @@ jobs:
             kubectl get pods -A --no-headers | grep -vE 'Running|Completed'
             echo '```'; echo '### Memory'; echo '```'
             free -h; docker stats --no-stream
+            echo '```'; echo '### Node'; echo '```'
+            kubectl describe nodes | sed -n '/^Conditions:/,/^Addresses:/p;/^Taints:/p;/^Allocated resources:/,$p'
+            nproc; uptime
             echo '```'; echo '### Warning events'; echo '```'
             kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -30
             echo '```'

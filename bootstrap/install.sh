@@ -34,6 +34,8 @@ WORKERS="${WORKERS:-2}"
 # rather than trying to shrink three separately-sized nodes down individually.
 MEMORY_CONTROLPLANES="${MEMORY_CONTROLPLANES:-8GB}"
 MEMORY_WORKERS="${MEMORY_WORKERS:-6GB}"
+# talosctl gives each node 2 CPUs by default, which starves a single-node cluster.
+CPUS_CONTROLPLANES="${CPUS_CONTROLPLANES:-2.0}"
 
 # This instance's repo URL comes from platform.env, which `make init` rewrites for a fork.
 # shellcheck source=../platform.env
@@ -72,6 +74,7 @@ else
     --workers "$WORKERS" \
     --memory-controlplanes "$MEMORY_CONTROLPLANES" \
     --memory-workers "$MEMORY_WORKERS" \
+    --cpus-controlplanes "$CPUS_CONTROLPLANES" \
     --talosconfig-destination "$TALOSCONFIG" \
     --config-patch @"$REPO_ROOT/platform/talos/patches/common.yaml" \
     --config-patch-controlplanes @"$REPO_ROOT/platform/talos/patches/control-plane.yaml"
@@ -98,7 +101,10 @@ helm repo update cilium >/dev/null
 # below. SYS_MODULE is deliberately absent — Talos doesn't allow workloads to load kernel
 # modules. cgroup.autoMount is off because Talos doesn't automount cgroupv2 the way a
 # typical distro does.
+# The chart's second operator replica can never schedule on a single node (host ports).
+OPERATOR_REPLICAS=$(( WORKERS == 0 ? 1 : 2 ))
 helm upgrade --install cilium cilium/cilium \
+  --set operator.replicas="$OPERATOR_REPLICAS" \
   --version "$CILIUM_CHART_VERSION" \
   --namespace kube-system \
   --set ipam.mode=kubernetes \

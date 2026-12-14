@@ -21,7 +21,9 @@ from datetime import datetime, timezone
 
 def run(cmd: str) -> str:
     try:
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
+        # Every caller passes a constant string; no outside input reaches the shell.
+        result = subprocess.run(cmd, shell=True,  # nosemgrep: python.lang.security.audit.subprocess-shell-true.subprocess-shell-true
+                                 capture_output=True, text=True, timeout=10)
         return result.stdout.strip()
     except Exception as e:
         return f"ERROR: {e}"

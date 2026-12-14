@@ -142,7 +142,8 @@ def init_session(token: str) -> str:
         method="GET",
         headers={"Authorization": f"user_token {token}"},
     )
-    with urllib.request.urlopen(req) as resp:
+    # URL is built from the constant GLPI_URL, never from the drill record.
+    with urllib.request.urlopen(req) as resp:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         return json.loads(resp.read())["session_token"]
 
 
@@ -170,7 +171,8 @@ def open_ticket(record: dict, session_token: str) -> dict:
         },
     )
     try:
-        with urllib.request.urlopen(req) as resp:
+        # URL is built from the constant GLPI_URL, never from the drill record.
+        with urllib.request.urlopen(req) as resp:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             return json.loads(resp.read())
     except urllib.error.HTTPError as exc:
         error_body = exc.read().decode("utf-8", errors="replace")

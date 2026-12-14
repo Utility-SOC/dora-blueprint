@@ -36,8 +36,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install semgrep==1.189.0
-      - name: Semgrep (report only until triaged)
-        run: semgrep scan --metrics=off --config p/python --config p/security-audit .
+      - name: Semgrep (blocking)
+        run: semgrep scan --error --metrics=off --config p/python --config p/security-audit .
       - name: ShellCheck, errors only (blocking)
         run: git ls-files '*.sh' | xargs shellcheck -S error
 

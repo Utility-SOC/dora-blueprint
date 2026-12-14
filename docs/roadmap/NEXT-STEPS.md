@@ -4,11 +4,15 @@ Ordered. Each block depends on the one above it. Task-level detail for much of t
 [roadmap](README.md).
 
 ## 1. Make it run somewhere that is not the author's LAN
-- [ ] Replace the hard-coded `192.168.1.106` and `Utility-SOC` values with one settings file
-      (the `claude/clever-ride-mph2bj` branch has a start: `platform.env`, `bootstrap/init.sh`).
-- [ ] Every stand-up generates its own age key, CA and tokens.
-- [ ] Decide on and reconcile the AWS cloud lab from that branch.
-- [ ] Full bring-up on a real host; record memory and CPU needs per tier.
+- [x] Replace the hard-coded `192.168.1.106` and `Utility-SOC` values with one settings file
+      (`platform.env`, `make configure`, `make init`).
+- [x] Every stand-up generates its own age key, CA and tokens.
+- [x] Cloud lab for AWS, Azure and GCP (validated only; never applied).
+- [ ] Replace the MinIO image, which can no longer be pulled.
+- [ ] Make the canary image package public, or have each instance build its own.
+- [ ] Install the platform, not just an empty cluster, on the managed clouds.
+- [ ] `e2e` workflow green. So far `core` on 4 CPU/16 GB: 15 of 19 applications, about 6 GB used.
+- [ ] Record needs for the `full` tier.
 
 ## 2. Prove what is already claimed
 - [ ] Run all five drills; regenerate evidence.
@@ -23,7 +27,11 @@ Ordered. Each block depends on the one above it. Task-level detail for much of t
 - [ ] Versioned releases with upgrade notes; Renovate or Dependabot for charts and images.
 
 ## 4. Harden
-- [ ] Triage Semgrep and Trivy findings, then make both blocking.
+- [x] Triage Semgrep findings and make it blocking.
+- [ ] Same for the repository-wide Trivy misconfiguration scan.
+- [ ] Restrict Kyverno egress to the registry and Sigstore hosts (today: anything on 443).
+- [ ] Exercise the rerun guard on a real cluster; extend it to `cloud.sh`.
+- [ ] Explain or fix the `kyverno` application showing OutOfSync.
 - [ ] Images by digest only, from an allow-listed set of registries; signatures required.
 - [ ] Argo CD: narrow the AppProject, verify commit signatures, replace the upstream install with a pinned, vendored one.
 - [ ] Service identity between workloads (Cilium mutual authentication); default deny in every namespace.
@@ -36,6 +44,8 @@ Ordered. Each block depends on the one above it. Task-level detail for much of t
 - [ ] DAST against the ephemeral cloud lab.
 
 ## 6. Make it a team's
-- [ ] CONTRIBUTING, CODEOWNERS, an architecture decision record for each major choice, a licence.
+- [x] CONTRIBUTING, SECURITY, CODEOWNERS, bug report template.
+- [ ] A licence (without one, others may not legally reuse the code), and decision records.
+- [ ] Turn on private vulnerability reporting (`SECURITY.md` relies on it).
 - [ ] Branch protection with required checks and one review (deferred by choice today).
 - [ ] An onboarding path a new engineer can finish in a day, tested by someone who has not seen the repo.

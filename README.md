@@ -14,9 +14,26 @@ running it is compliant. ISO 27001 certifies a management system, not a toolchai
 NIS2 apply to regulated entities, not repositories. See [`docs/00-scope.md`](docs/00-scope.md)
 and [`docs/04-limitations.md`](docs/04-limitations.md).
 
+## Current state on a fresh machine
+
+Measured on a GitHub-hosted runner (4 CPU, 16 GB, single node, `core` tier) on 2026-12-14 by the
+[`e2e` workflow](.github/workflows/e2e.yaml):
+
+- 15 of 19 Argo CD applications became healthy. The cluster node used about 6 GB of memory.
+- **MinIO does not start**: its pinned image can no longer be pulled, so backup, restore and
+  `make drill SCENARIO=ns-restore` do not work until it is replaced.
+- **The canary does not start**: admission cannot verify its image because the package
+  `ghcr.io/utility-soc/canary-writer` is private. Publish your own image, or wait for that one to be public.
+- Applications ordered after those two, including Grafana, are not created.
+
+The drill results quoted below were measured earlier, on the author's own lab.
+
 ## Quick start
 
+Fork the repository first. Then:
+
 ```bash
+make configure                      # asks for your settings; safe to rerun
 make init REPO_URL=https://github.com/<you>/dora-blueprint.git PLATFORM_HOST=<host>
                                     # your own keys, PKI, and credentials -- commit + push the result
 make lab-core                       # Talos + Cilium + Argo CD + everything ns-restore needs
@@ -25,6 +42,11 @@ make drill SCENARIO=ns-restore      # inject a fault, recover, classify, ticket 
 
 Running it yourself, on one host or on AWS (`make cloud-up`, auto-torn-down after a TTL), and
 what's portable to EKS/AKS/GKE so far: [`docs/08-instantiation.md`](docs/08-instantiation.md).
+
+**Before you rely on it, set up your own security controls**: admin signing keys for reruns, your
+image-signing identity, and cloud API access ranges. See
+[`docs/10-configuration.md`](docs/10-configuration.md). Without `ADMIN_SIGNERS`, anyone with access
+to the cluster can rerun the installer.
 
 | Tier | Command | Deploys | Contents |
 |---|---|---|---|
@@ -272,6 +294,9 @@ SP 800-53, with an honest [gaps register](docs/compliance/gaps.md). Build the si
 - [`docs/05-shared-responsibility.md`](docs/05-shared-responsibility.md) — control-by-control platform-vs-tenant breakdown
 - [`docs/06-operations.md`](docs/06-operations.md) — usage, change procedures, ticketing, and where evidence gets parsed (today vs. planned)
 - [`docs/08-instantiation.md`](docs/08-instantiation.md) — running your own instance: `make init`, the AWS lab, and the managed-Kubernetes port plan
+- [`docs/09-clouds.md`](docs/09-clouds.md) — AWS, Azure and GCP: validated, never yet applied
+- [`docs/10-configuration.md`](docs/10-configuration.md) — settings and the security controls you set up
+- [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md)
 - [`CHANGELOG.md`](CHANGELOG.md) — phase-by-phase build notes and real bugs found along the way
 - [`BUILD-SPEC.md`](BUILD-SPEC.md) — the full build specification this repo follows
 
@@ -288,11 +313,15 @@ node-exporter or alert delivery.
 |---|---|---|
 | Offline tests, strict docs build | pull request and `main` | fails the check |
 | Secret scan, ShellCheck, manifest schemas, critical CVEs (`security.yaml`) | pull request, `main`, weekly | fails the check |
-| Semgrep, Trivy misconfiguration scan | same | report only |
+| Semgrep | same | fails the check |
+| Pod security policy against rendered Helm charts (selected apps) | same | fails the check |
+| Trivy misconfiguration scan of the repository | same | report only |
+| OpenTofu format, validate, Trivy scan (`iac.yaml`) | changes to `infra/` | fails the check |
+| End-to-end bring-up (`e2e.yaml`) | weekly, on demand | reports; currently fails (see above) |
+| Installer rerun approval (admin SSH signature) | each rerun on a protected cluster | refuses to continue |
 | Image sign, SBOM attest, verify | image changes on `main`, weekly | yes, again at admission by Kyverno |
 | Evidence hash chain signing | evidence changes on `main` | fails after the push |
 
 There is **no branch protection**, so a failed check does not stop a push to `main`, and Argo CD
-applies `main` automatically. No step requires a second person. Humans appear in incident handling
-only: confirming a classification, filing any real notification, closing the ticket. DAST is not
+applies `main` automatically. No Git step requires a second person. Humans also appear in incident handling: confirming a classification, filing any real notification, closing the ticket. DAST is not
 implemented.

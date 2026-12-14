@@ -46,11 +46,15 @@ jobs:
         run: make lab-core
       - name: Wait for every application to be healthy
         run: |
+          # Sync waves create apps gradually, so "all existing apps are healthy" is not enough:
+          # every app file, plus root-app itself, has to exist.
+          expected=$(( $(ls apps/core/*.yaml | wc -l) + 1 ))
           for i in $(seq 1 120); do
-            bad=$(kubectl -n argocd get applications -o json | jq '[.items[] | select(.status.health.status != "Healthy")] | length')
-            total=$(kubectl -n argocd get applications -o json | jq '.items | length')
-            echo "$(date -u +%T) unhealthy: $bad of $total"
-            [ "$total" -gt 1 ] && [ "$bad" -eq 0 ] && exit 0
+            apps=$(kubectl -n argocd get applications -o json)
+            total=$(echo "$apps" | jq '.items | length')
+            healthy=$(echo "$apps" | jq '[.items[] | select(.status.health.status == "Healthy")] | length')
+            echo "$(date -u +%T) healthy $healthy, created $total, expected $expected"
+            [ "$healthy" -ge "$expected" ] && exit 0
             sleep 15
           done
           exit 1

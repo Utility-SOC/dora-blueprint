@@ -478,4 +478,17 @@ Regulation (EU) 2025/301 that could not be checked here. Each rule sits in `cloc
 each one until someone checks the OJ text and flips the flag. No weekend or holiday relief is
 implemented: if the RTS has one, it depends on entity type and national calendars, and the
 unextended deadline is the conservative reading. 15 new tests; the suite is at 554 passed.
+## T07: CI tooling pinned by commit SHA (gap G18)
+
+Every `uses:` in `.github/workflows/` is now pinned to a full 40-character commit SHA, resolved
+from the latest release within the major version already in use and peeled to the commit (a tag
+can be moved, a commit can't), with a `# vX.Y.Z` comment. `build-images.yaml` dropped
+`actions/setup-go` + `go install chainguard.dev/apko@latest`. The job that builds and signs the
+image was the one place in the repo with a floating version. It now downloads apko v1.4.8 from the
+GitHub release and checks it against a sha256 pinned in the workflow, taken from the release's own
+`checksums.txt` and verified locally before committing, along with the archive layout and a dry run
+of the step. `.github/dependabot.yml` bumps the pins weekly through reviewed PRs. cosign and syft
+versions follow their pinned installer actions' own defaults, so they're fixed per pinned action
+release. `tests/test_ci_pinning.py` enforces SHA pins, version comments, no floating versions, and
+top-level `permissions` in every workflow.
 

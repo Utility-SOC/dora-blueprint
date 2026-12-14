@@ -20,11 +20,18 @@ spec:
         singleNamespace: false
         server:
           authModes: ["server"]
+          # The chart sets every restricted control except seccompProfile.
+          podSecurityContext:
+            seccompProfile:
+              type: RuntimeDefault
         # controller.workflowNamespaces defaults to ["default"] — the executor
         # ServiceAccount/Role/RoleBinding get created once per listed namespace, and
         # "default" isn't in the AppProject's allowed destinations. Drills run in
         # argo-workflows itself, not a separate namespace, for now.
         controller:
+          podSecurityContext:
+            seccompProfile:
+              type: RuntimeDefault
           workflowNamespaces:
             - argo-workflows
         workflow:

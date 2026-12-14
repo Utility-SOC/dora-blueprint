@@ -28,6 +28,9 @@ pods = []
 for d in yaml.safe_load_all(open(sys.argv[1])):
     if not d:
         continue
+    # Argo CD does not sync Helm test hooks.
+    if "test" in (d.get("metadata", {}).get("annotations") or {}).get("helm.sh/hook", ""):
+        continue
     spec = d.get("spec", {})
     tmpl = spec.get("template") or spec.get("jobTemplate", {}).get("spec", {}).get("template")
     if d.get("kind") == "Pod":

@@ -22,9 +22,8 @@ gaps to be closed, the claim doesn't get made.
   improvement, top-management ownership of risk acceptance — are organisational processes this
   repository does not and cannot implement. Only a subset of Annex A technical/procedural
   controls is addressed; see [`compliance/iso27001.md`](compliance/iso27001.md) (a formal Statement of Applicability was never written).
-- **Single-operator lab.** Segregation of duties is asserted through branch protection and
-  required review rules rather than genuinely enforced across multiple humans with distinct
-  roles. A real ISMS would require more than one person able to demonstrate this control.
+- **Single-operator lab.** Segregation of duties is not enforced: there is no branch
+  protection and no required review, and one person holds every role. A real ISMS would require more than one person able to demonstrate this control.
 - **The docker provisioner's "nodes" are exactly as durable as the host they run on.** A real
   Talos node (VM or bare metal) survives a host reboot as a normal OS would; this lab's three
   nodes are Docker containers on one box, so a host reboot is closer to a simultaneous

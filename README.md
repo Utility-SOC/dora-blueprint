@@ -59,7 +59,7 @@ path end to end, the way `network-partition` validates the enforcement path. Sam
 | Component | Role |
 |---|---|
 | Talos + Cilium + Argo CD | The cluster itself, GitOps-managed end to end (`bootstrap/install.sh` is the one manual-apply exception) |
-| Kyverno | Pod Security Standards `restricted`, enforced cluster-wide from the start |
+| Kyverno | Pod Security Standards `restricted` in `Enforce`, with documented exclusions and PolicyExceptions ([`docs/exceptions/`](docs/exceptions/)); signature and SBOM checks on the `canary-writer` image. `kube-system` is not evaluated |
 | cert-manager | Offline Root CA → Intermediate CA → real leaf certs for every internal service |
 | Keycloak + OpenLDAP | OIDC SSO and real group-based RBAC for Argo CD and Grafana |
 | Grafana + Loki + Alloy | Log pipeline plus a real Alerting rule that produces `t_detect` |
@@ -271,5 +271,21 @@ SP 800-53, with an honest [gaps register](docs/compliance/gaps.md). Build the si
 
 ## Observability
 
-Pluggable by design, not by vendor: `core` profile targets a lightweight sink; `full` profile
-adds Elastic/Fleet/eBPF. See `infrastructure/observability/`.
+Alloy ships logs to Loki; Grafana holds the dashboards and the two detection alert rules. Trivy
+Operator and Tetragon are in the `full` tier. There is no metrics stack (Prometheus) yet: that is
+Phase 17.
+
+## Gates and human review
+
+| Gate | When | Blocks? |
+|---|---|---|
+| Offline tests, strict docs build | pull request and `main` | fails the check |
+| Secret scan, ShellCheck, manifest schemas, critical CVEs (`security.yaml`) | pull request, `main`, weekly | fails the check |
+| Semgrep, Trivy misconfiguration scan | same | report only |
+| Image sign, SBOM attest, verify | image changes on `main`, weekly | yes, again at admission by Kyverno |
+| Evidence hash chain signing | evidence changes on `main` | fails after the push |
+
+There is **no branch protection**, so a failed check does not stop a push to `main`, and Argo CD
+applies `main` automatically. No step requires a second person. Humans appear in incident handling
+only: confirming a classification, filing any real notification, closing the ticket. DAST is not
+implemented.

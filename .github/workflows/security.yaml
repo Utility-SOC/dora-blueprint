@@ -1,0 +1,74 @@
+name: security
+
+# Static gates. Nothing here needs a cluster. DAST is deliberately absent: it needs a running
+# target, so it belongs in an ephemeral cloud lab, not on every commit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1" # weekly, so new CVEs surface without a commit
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+      - name: Secret scan, full history (blocking)
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose .'
+
+  sast:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install semgrep==1.189.0
+      - name: Semgrep (report only until triaged)
+        run: semgrep scan --metrics=off --config p/python --config p/security-audit .
+      - name: ShellCheck, errors only (blocking)
+        run: git ls-files '*.sh' | xargs shellcheck -S error
+
+  trivy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install trivy (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/trivy.tgz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $RUNNER_TEMP/trivy.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP" trivy
+      - name: Misconfiguration report (all HIGH and CRITICAL)
+        run: '"$RUNNER_TEMP/trivy" config --severity HIGH,CRITICAL .'
+      - name: Dependency vulnerabilities (blocking on fixable CRITICAL)
+        run: '"$RUNNER_TEMP/trivy" fs --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 .'
+
+  manifests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install kubeconform (checksum-verified)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/kubeconform.tgz" https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  $RUNNER_TEMP/kubeconform.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/kubeconform.tgz" -C "$RUNNER_TEMP" kubeconform
+      - name: Validate Kubernetes manifests against their schemas (blocking)
+        run: >-
+          "$RUNNER_TEMP/kubeconform" -strict -summary -ignore-missing-schemas
+          apps canary/deployment.yaml canary/namespace.yaml canary/pdb.yaml canary/pvc.yaml
+          bootstrap/appproject-platform.yaml bootstrap/root-app.yaml bootstrap/root-app-full.yaml
+          infrastructure/kyverno infrastructure/cilium/argocd

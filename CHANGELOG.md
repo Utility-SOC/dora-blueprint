@@ -478,6 +478,7 @@ Regulation (EU) 2025/301 that could not be checked here. Each rule sits in `cloc
 each one until someone checks the OJ text and flips the flag. No weekend or holiday relief is
 implemented: if the RTS has one, it depends on entity type and national calendars, and the
 unextended deadline is the conservative reading. 15 new tests; the suite is at 554 passed.
+
 ## T07: CI tooling pinned by commit SHA (gap G18)
 
 Every `uses:` in `.github/workflows/` is now pinned to a full 40-character commit SHA, resolved

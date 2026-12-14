@@ -36,7 +36,7 @@ metadata: {name: data}
 spec:
   accessModes: ["ReadWriteOnce"]
   # File-system backup cannot read hostPath-backed (local-path) volumes.
-  storageClassName: openebs-local
+  storageClassName: openebs-hostpath
   resources: {requests: {storage: 64Mi}}
 ---
 apiVersion: v1

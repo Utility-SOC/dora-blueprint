@@ -44,7 +44,7 @@ data:
     sn: Admin
     uid: alice
     mail: alice@platform.local
-    userPassword: {SSHA}cUiNb7eHmiYozeYkjsDmR/VNWlAJ2OFe
+    userPassword: {SSHA}REPLACED-BY-MAKE-INIT
 
     dn: cn=bob,ou=people,dc=platform,dc=local
     objectClass: inetOrgPerson
@@ -52,7 +52,7 @@ data:
     sn: Viewer
     uid: bob
     mail: bob@platform.local
-    userPassword: {SSHA}3mKpVHlM5ZtwwKIG5kfI3jaONFUEV0BI
+    userPassword: {SSHA}REPLACED-BY-MAKE-INIT
 
     dn: cn=utility,ou=people,dc=platform,dc=local
     objectClass: inetOrgPerson
@@ -60,7 +60,7 @@ data:
     sn: Admin
     uid: utility
     mail: utility@platform.local
-    userPassword: {SSHA}mkEYU1j1zmuDnLBOSvlCc2nfghd1cYNJ
+    userPassword: {SSHA}REPLACED-BY-MAKE-INIT
   03-groups.ldif: |
     dn: cn=platform-admins,ou=groups,dc=platform,dc=local
     objectClass: groupOfNames

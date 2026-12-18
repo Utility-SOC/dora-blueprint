@@ -48,7 +48,8 @@ def env(tmp_path):
     stub(bindir, "docker", 'case "$1" in info) exit 0;; ps) exit 0;; esac')
     home = tmp_path / "home"; (home / ".config/sops/age").mkdir(parents=True)
     key = home / ".config/sops/age/keys.txt"; key.write_text("AGE-SECRET-KEY-FAKE\n"); key.chmod(0o600)
-    e = {"PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(home), "SKIP_NET": "1", "PREFLIGHT_NTP": "yes",
+    secrets = tmp_path / "secrets"; secrets.mkdir(); (secrets / "x.enc.yaml").write_text("x: 1\n")
+    e = {"PREFLIGHT_SECRETS_ROOT": str(secrets), "PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(home), "SKIP_NET": "1", "PREFLIGHT_NTP": "yes",
          "PREFLIGHT_MEM_KB": str(32 * 1024 * 1024), "PREFLIGHT_CPUS": "8", "PREFLIGHT_DISK_GB": "200"}
     e["_bin"] = str(bindir); e["_key"] = str(key)
     return e
@@ -185,3 +186,9 @@ def test_prepare_fails_closed_on_a_checksum_mismatch(tmp_path):
     assert proc.returncode != 0
     assert "CHECKSUM MISMATCH" in proc.stderr
     assert not (tmp_path / "prefix" / "talosctl").exists(), "unverified binary was installed"
+
+
+def test_missing_secrets_say_to_run_init(env, tmp_path):
+    empty = tmp_path / "none"; empty.mkdir()
+    code, out = run_preflight(env, PREFLIGHT_SECRETS_ROOT=str(empty))
+    assert code == 1 and "make init" in out

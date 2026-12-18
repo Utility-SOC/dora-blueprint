@@ -7,6 +7,12 @@ the "how do I know this is real" detail lives. Evidence artifacts referenced bel
 `docs/evidence/samples/`.
 
 
+## Secrets no longer ship in the repository
+
+Removed the seven `*.enc.yaml` files (the original lab's credentials, encrypted to the author's age key) and the LDAP
+password hashes from the tree; `*.enc.yaml` is git-ignored. `make init` is the only source of secrets and now refuses to
+overwrite existing ones. Preflight says "run make init" when none exist. History still contains the old encrypted files.
+
 ## Phase 1 — Talos + Cilium + Argo CD + SOPS
 
 `make lab-core` brings up a pinned Talos v1.13.7 cluster (Docker provisioner, k8s v1.36.2),

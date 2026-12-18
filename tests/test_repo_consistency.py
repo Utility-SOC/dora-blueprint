@@ -183,17 +183,10 @@ def test_no_stale_project_name_anywhere():
 
 # ---- secrets hygiene --------------------------------------------------------------------------
 
-def test_every_enc_yaml_is_sops_encrypted_for_the_configured_recipient():
-    cfg = yaml.safe_load((REPO / ".sops.yaml").read_text())
-    recipient = cfg["creation_rules"][0]["age"]
-    files = tracked("*.enc.yaml")
-    assert files
-    for p in files:
-        doc = yaml.safe_load(p.read_text())
-        assert "sops" in doc, p
-        assert [r["recipient"] for r in doc["sops"]["age"]] == [recipient], f"{p} not encrypted to .sops.yaml's key"
-        flat = json.dumps({k: v for k, v in doc.items() if k != "sops"})
-        assert "ENC[" in flat, p
+def test_no_encrypted_secrets_are_published():
+    """Secrets are generated per instance by `make init` and git-ignored, never shipped."""
+    assert not tracked("*.enc.yaml")
+    assert "*.enc.yaml" in (REPO / ".gitignore").read_text().splitlines()
 
 
 def test_no_plaintext_private_key_material_is_tracked():

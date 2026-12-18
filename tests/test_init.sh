@@ -24,7 +24,7 @@ HOME="$T/home" NEW_REPO_URL=https://github.com/example/dora-blueprint.git NEW_PL
   bash bootstrap/init.sh > "$T/init.log" 2>&1 || { cat "$T/init.log"; fail "init.sh exited non-zero"; }
 export SOPS_AGE_KEY_FILE="$T/home/.config/sops/age/keys.txt"
 
-for f in $(git ls-files '*.enc.yaml'); do
+for f in $(find . -name '*.enc.yaml' -not -path './.git/*'); do
   sops -d "$f" > /dev/null || fail "$f doesn't decrypt with the new key"
 done
 grep -q "$(age-keygen -y "$SOPS_AGE_KEY_FILE")" .sops.yaml || fail ".sops.yaml not pointed at the new key"

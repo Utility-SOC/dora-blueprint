@@ -53,3 +53,26 @@ agent's `ssh-agent`, gives that agent approval rights: use a touch-required key.
 
 To change the signer list, an existing signer must first run the installer (to prove access), then
 replace the `platform-admin-signers` ConfigMap in `kube-system`.
+
+## Where secrets live
+
+Nothing secret ships in this repository. `make init` generates, for your instance only: a new age key, a new Root and
+Intermediate CA, and every password, then writes them as SOPS-encrypted `*.enc.yaml` files. Those files are
+**git-ignored**, so a public fork cannot publish them by accident.
+
+| What | Where it is kept | Back it up to |
+|---|---|---|
+| age private key | `~/.config/sops/age/keys.txt` | A password manager. Without it nothing else can be read |
+| Root CA key | `~/.dora-blueprint/pki/` | Offline storage |
+| Generated `*.enc.yaml` files | Your checkout, git-ignored | A **private** repository or secret manager. In a private fork you may delete the `*.enc.yaml` line in `.gitignore` to keep them in git |
+| Grafana and GLPI API tokens | Created by `configure-*.sh` once those services run | Same as above |
+
+`make init` refuses to run in a checkout that already has secrets, because rerunning replaces all of them. Use a fresh
+clone for a new instance. Rotating an existing instance also means changing passwords inside the running services
+(Keycloak, GLPI, the backup store), so it is not just a rerun.
+
+**If you ran the original author's lab from this repository:** an earlier version published that lab's secrets,
+encrypted to the author's age key. They were never readable without that key, but they remain in git history. Treat
+them as exposed-if-the-key-leaks and rotate them when the lab is next rebuilt. To keep your local copies when you pull
+the commit that removed them, copy `infrastructure/*/secrets/*.enc.yaml` and `bootstrap/secrets/*.enc.yaml` aside first;
+or restore afterwards with `git show <commit-before-removal>:<path> > <path>`.

@@ -86,9 +86,10 @@ else
   have="$(age-keygen -y "$AGE_KEY" 2>/dev/null | head -1)"
   if [ -n "$have" ] && [ "$have" = "$want" ]; then pass "age key matches the recipient in .sops.yaml"
   else fail "age key does not match .sops.yaml (key gives '${have:-unreadable}', repo expects '$want'); wrong key or PR #1 not merged"; fi
-  first="$(find "$REPO_ROOT" -name '*.enc.yaml' -not -path '*/.git/*' | sort | head -1)"
+  first="$(find "${PREFLIGHT_SECRETS_ROOT:-$REPO_ROOT}" -name '*.enc.yaml' -not -path '*/.git/*' | sort | head -1)"
   if [ -n "$first" ] && SOPS_AGE_KEY_FILE="$AGE_KEY" sops -d "$first" >/dev/null 2>&1; then pass "can decrypt $(basename "$first")"
-  else fail "cannot decrypt ${first:-any *.enc.yaml}"; fi
+  elif [ -z "$first" ]; then fail "no secrets for this instance yet; run: make init"
+  else fail "cannot decrypt $first"; fi
 fi
 
 # ---- clock ---------------------------------------------------------------------------------

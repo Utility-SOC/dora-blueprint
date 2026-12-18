@@ -19,7 +19,7 @@
 #
 # Usage:  make init REPO_URL=https://github.com/<you>/dora-blueprint.git PLATFORM_HOST=10.0.0.5
 # Any variable left unset keeps platform.env's current value. Needs: age, sops, openssl,
-# ssh-keygen (SSH REPO_URL only), python3, git. Refuses to run on a dirty tree so that
+# ssh-keygen (SSH REPO_URL only), python3, git. The secrets it writes are git-ignored. Refuses to run on a dirty tree so that
 # `git checkout .` is always a complete undo.
 #
 # Not regenerated, because only the running service can issue them: the Grafana and GLPI API
@@ -36,6 +36,13 @@ for bin in age age-keygen sops openssl python3 git; do
 done
 if [ -n "$(git status --porcelain)" ] && [ "${INIT_ALLOW_DIRTY:-}" != 1 ]; then
   echo "working tree not clean -- commit or stash first, so 'git checkout .' can undo this run" >&2
+  exit 1
+fi
+
+# Regenerating replaces every credential, which would lock you out of a running instance.
+if [ -n "$(find . -name '*.enc.yaml' -not -path './.git/*' | head -1)" ] && [ "${INIT_REGENERATE:-}" != 1 ]; then
+  echo "this checkout already has generated secrets. Running init again REPLACES all of them." >&2
+  echo "For a new instance use a fresh clone. To really replace them: INIT_REGENERATE=1 make init" >&2
   exit 1
 fi
 
@@ -116,6 +123,7 @@ echo "    root key: $ROOT_KEY -- move it offline; it's only needed to re-sign th
 echo "==> [3/5] Fresh credentials, encrypted to $RECIPIENT"
 pw() { openssl rand -hex 20; }
 enc() {  # <target> -- plaintext YAML on stdin
+  mkdir -p "$(dirname "$1")"
   sops --encrypt --filename-override "$1" /dev/stdin > "$1.tmp"
   mv "$1.tmp" "$1"
 }

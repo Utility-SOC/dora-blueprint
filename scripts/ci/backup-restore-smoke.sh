@@ -3,6 +3,15 @@
 # survive deleting its namespace. Independent of the canary and its private image.
 set -euo pipefail
 NS=restore-smoke
+diagnose() {
+  echo "--- diagnostics ---" >&2
+  kubectl -n "$NS" get pods,pvc -o wide >&2 || true
+  kubectl -n "$NS" describe pod holder >&2 || true
+  kubectl -n "$NS" get events --sort-by=.lastTimestamp >&2 || true
+  kubectl -n velero get backupstoragelocations,pods >&2 || true
+  kubectl -n openebs get pods >&2 || true
+}
+trap 'rc=$?; [ $rc -eq 0 ] || diagnose; exit $rc' EXIT
 ID="smoke-$(date +%s)"
 MARKER="$(openssl rand -hex 16)"
 
